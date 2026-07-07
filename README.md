@@ -1,114 +1,146 @@
-[Atlassian Marketplace Scraper](https://apify.com/jungle_synthesizer/atlassian-marketplace-scraper?fpr=data)
+[Atlassian Marketplace Scraper](https://apify.com/fatihtahta/atlassian-marketplace-scraper?fpr=data)
 
-## Overview
+**Slug:** `fatihtahta/atlassian-marketplace-scraper`
+**Price:** **$4.00 per 1,000 saved apps**
 
-The **Atlassian Marketplace Scraper** is a robust tool designed to extract detailed information about apps listed on the Atlassian Marketplace. It collects valuable data such as app titles, descriptions, ratings, developer information, and more. This scraper is perfect for market analysis, competitor research, or enriching your datasets with comprehensive app data.
+Build clean, structured datasets from the **Atlassian Marketplace** in minutes. Search by keywords (e.g., *portfolio*, *time tracking*, *automation*) or paste Marketplace URLs, and get normalized app records ready for analysis, market mapping, or enrichment.
 
-## Features
+---
 
-- **Extract Comprehensive App Data**: Scrapes titles, descriptions, ratings, number of installs, developer contact info, and more.
-- **Sitemap Crawling**: Automatically identifies and extracts app listing URLs from the Atlassian Marketplace sitemap.
-- **Dynamic Data Extraction**: Handles structured data fields such as app ratings, privacy policies, and developer details.
-- **Concurrent Crawling**: Processes multiple requests simultaneously for efficiency.
-- **Error Resilience**: Retries failed requests and handles dynamic content gracefully.
+## 💡 Why use this scraper?
 
-## Use Cases
+- **Find the right apps fast** — Pull listings by keyword or from Marketplace pages you paste in.
+- **Structured output** — Standardized fields for app, vendor, categories, installs, rating, hosting, version info, and more.
+- **Scale with confidence** — One global `limit` caps total items across queries/URLs.
+- **Export anywhere** — Download results as **JSON, CSV, Excel, or HTML** directly from the Dataset.
 
-- Competitive analysis in the Atlassian app ecosystem.
-- Aggregating app data for analytics and reporting.
-- Monitoring developer information and contact details.
-- Collecting insights into app popularity and user ratings.
+> Perfect for: **competitive research**, **category scans**, **partner ecosystem mapping**, and **portfolio analysis**.
 
-## How It Works
+---
 
-This scraper uses the Apify SDK along with Crawlee to process Atlassian Marketplace pages. By leveraging the sitemap of the Atlassian Marketplace, it identifies and extracts data from app listing pages. The scraping process includes:
+## 📥 Input configuration
 
-1. **Sitemap Parsing**: Fetches all app URLs from the Atlassian Marketplace sitemap.
-2. **Web Crawling**: Visits app listing pages and extracts relevant data fields.
-3. **Data Output**: Stores the extracted data in the default Apify dataset.
+Open the **Input** tab and provide any combination of:
 
-## Input Schema
-
-The scraper can work without any input for default functionality. However, advanced users can provide optional configurations:
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `appsUrls` | Array | (Optional) List of specific Atlassian Marketplace app URLs to scrape. |
-| `maxItems` | Integer | (Optional) Maximum number of apps to scrape. |
-| `proxyConfiguration` | Object | (Optional) Proxy configuration settings for scraping. |
+- `startUrls` *(array, optional)* — Marketplace search or app page URLs.
+Example: `https://marketplace.atlassian.com/search?query=portfolio`
+- `keywords` *(array of strings, optional)* — One keyword or phrase per line (e.g., `portfolio`, `time tracking`, `automation`). Used when no URLs are provided (or alongside them).
+- `limit` *(integer, default `50000`)* — Maximum apps to save across all inputs.
+- `proxyConfiguration` *(object, optional)* — Recommended to keep defaults.
 
 ### Example Input
 
 ```
 {
-  "appsUrls": [
-    { "url": "https://marketplace.atlassian.com/apps/1219592/jira-cloud-migration-assistant" },
-    { "url": "https://marketplace.atlassian.com/apps/6820/scriptrunner-for-jira" }
+  "startUrls": [
+    { "url": "https://marketplace.atlassian.com/search?query=portfolio" }
   ],
-  "maxItems": 100,
+  "keywords": ["portfolio", "resource management"],
+  "limit": 1200,
   "proxyConfiguration": {
-    "useApifyProxy": false
+    "useApifyProxy": true,
+    "apifyProxyGroups": ["RESIDENTIAL"]
   }
 }
 ```
 
-## Output
+---
 
-The scraper outputs data in JSON format with the following fields:
+## 📦 Output (fields you’ll get)
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `app_name` | String | Name of the app. |
-| `developer_name` | String | Name of the developer. |
-| `description` | String | Short description of the app. |
-| `logo_url` | String | URL of the app's logo. |
-| `overall_rating` | Float | Overall rating (out of 4 stars). |
-| `number_of_ratings` | Integer | Total number of ratings. |
-| `number_of_installs` | Integer | Estimated number of installs. |
-| `privacy_policy` | String | URL of the app's privacy policy. |
-| `app_url` | String | URL of the app listing. |
+Each saved item represents a **Marketplace app** record and typically includes:
 
-### Example Output
+- **App basics**
+
+- `addonId`, `addonKey`, `name`, `summary`, `tagline`
+- **Vendor**
+
+- `vendor.id`, `vendor.name`, `vendor.isAtlassian`
+- **Classification**
+
+- `categories[]`, `tags[]`
+- **Popularity & quality**
+
+- `installs` *(active installs)*
+- `rating.avgStars`, `rating.numRatings`
+- **Hosting & compatibility**
+
+- `hosting[]` *(e.g., `cloud`, `server`, `data-center`)*
+- `version.name`, `version.buildNumber`, `version.license`, `version.paid`,
+`version.compatibilities[]` *(application key, min/max build)*
+- **Links**
+
+- `urls.listing`, `urls.logo`
+- **Provenance**
+
+- `source.query`, `source.page`, `source.objectID`
+- **Timestamps**
+
+- `_fetchedAt` *(ISO timestamp)*
+
+### Example Output (single item)
 
 ```
 {
-  "app_name": "Jira Cloud Migration Assistant",
-  "developer_name": "Atlassian",
-  "description": "Migrate your Jira projects to the cloud with ease.",
-  "logo_url": "https://marketplace-cdn.atlassian.com/files/logo.png",
-  "overall_rating": 3.8,
-  "number_of_ratings": 128,
-  "number_of_installs": 10000,
-  "privacy_policy": "https://www.atlassian.com/legal/privacy-policy",
-  "app_url": "https://marketplace.atlassian.com/apps/1219592/jira-cloud-migration-assistant"
+  "addonId": 34717,
+  "addonKey": "com.almworks.jira.structure",
+  "name": "Structure by Tempo - Jira Portfolio Management PPM",
+  "vendor": { "id": 6558, "name": "Tempo Software", "isAtlassian": false },
+  "tagline": "Jira Project Portfolio Management (PPM): ...",
+  "summary": "Portfolio & project management solution to view your work across Jira projects...",
+  "categories": ["Project management", "Reports", "Utilities"],
+  "tags": ["Roadmapping", "Analytics", "Release Management"],
+  "installs": 14159,
+  "rating": { "avgStars": 3.63, "numRatings": 399 },
+  "hosting": ["cloud"],
+  "version": {
+    "name": "4.16.0",
+    "buildNumber": 1001413,
+    "license": "commercial",
+    "paid": true,
+    "compatibilities": [
+      { "applicationKey": "jira", "minBuild": -9223372036854775807, "maxBuild": 9223372036854775806 }
+    ]
+  },
+  "urls": {
+    "listing": "https://marketplace.atlassian.com/apps/34717",
+    "logo": "https://marketplace.atlassian.com/images/0e2550de-9973-43e8-9845-044075110a9b"
+  },
+  "source": { "query": "portfolio", "page": 0, "objectID": "34717:1001413:cloud" },
+  "_fetchedAt": "2025-10-13T12:15:00.000Z"
 }
 ```
 
-## Need More Features?
+---
 
-If you'd like to add new data fields to this scraper or need a custom scraper for another purpose, feel free to [file an issue](https://console.apify.com/actors/H4oOe5bI2xhs5cr57/issues) or get in touch! We are open to customizing the scraper to suit your needs.
+## 🧪 How to use
 
-## Why Choose This Scraper?
-
-- **Efficient**: Handles large-scale scraping with robust session and concurrency management.
-- **Customizable**: Easily tailor input options for specific scraping requirements.
-- **Reliable**: Implements error-handling mechanisms to minimize interruptions.
-
-## Proxies and Anti-blocking
-
-By default this scraper sends direct requests without proxies — Atlassian Marketplace does not aggressively block crawlers. If you encounter rate limiting, you can enable Apify Proxy in the `proxyConfiguration` input field.
-
-## Resources
-
-- **[Apify SDK Documentation](https://docs.apify.com/sdk)**
-- **[Crawlee Documentation](https://crawlee.dev/docs/overview)**
-
-## Get Started
-
-- Clone this scraper or use it directly on the Apify platform.
-- Customize the input settings as needed.
-- Run the scraper and export the data in JSON, CSV, or Excel format.
+1. **Open** the actor: **Atlassian Marketplace Scraper | Fast & Reliable | $4 / 1k**
+*(slug: `fatihtahta/atlassian-marketplace-scraper`)*
+2. **Provide input**: paste Marketplace URLs and/or add keywords.
+3. **Set** `limit` to control volume.
+4. **Run** the actor.
+5. **Download** results from **Dataset** as JSON/CSV/Excel.
 
 ---
 
-Unlock valuable insights from the Atlassian Marketplace with this powerful scraper. Get started today!
+## 💸 Pricing
+
+- **$4.00 per 1,000 saved apps.**
+- You only pay for items successfully saved to the dataset.
+
+---
+
+## ⚖️ Legal & responsible use
+
+This actor consolidates publicly available information. Depending on your jurisdiction and use case, the data may include elements regulated by privacy or platform policies. Ensure you have a lawful basis (e.g., legitimate interest), comply with applicable regulations (GDPR/CCPA), and respect platform terms in your downstream use.
+
+---
+
+## ❓ Support
+
+Questions, feature requests, or custom data needs?
+Open an issue on the **Issues** tab of the actor page in Apify Console—responses are handled around the clock.
+
+Happy scraping,
+**Fatih**
